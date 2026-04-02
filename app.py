@@ -112,7 +112,7 @@ if menu == "Predict":
 
     st.markdown("---")
 
-    # INPUT SECTION
+    # INPUT
     smiles = st.text_input("🔬 Enter SMILES", placeholder="e.g. CCO")
 
     col_btn1, col_btn2 = st.columns([1, 3])
@@ -127,17 +127,41 @@ if menu == "Predict":
     if predict_btn:
         if smiles.strip() == "":
             st.warning("Please enter a SMILES string")
+
         else:
             features = featurize(smiles)
 
             if features is None:
                 st.error("❌ Invalid SMILES format")
+
             else:
                 proba = model.predict_proba(features)[0][1]
+                mol = Chem.MolFromSmiles(smiles)
 
-                # 🎯 RESULT CARD
+                # 🔥 CARD START
+                st.markdown('<div class="card">', unsafe_allow_html=True)
+
+                # 🔥 METRICS (STEP 3)
+                col1, col2, col3 = st.columns(3)
+
+                with col1:
+                    st.markdown('<div class="metric-card">', unsafe_allow_html=True)
+                    st.metric("Toxicity Risk", f"{proba:.2f}")
+                    st.markdown('</div>', unsafe_allow_html=True)
+
+                with col2:
+                    st.markdown('<div class="metric-card">', unsafe_allow_html=True)
+                    st.metric("Confidence", f"{(proba if proba>0.5 else 1-proba):.2f}")
+                    st.markdown('</div>', unsafe_allow_html=True)
+
+                with col3:
+                    st.markdown('<div class="metric-card">', unsafe_allow_html=True)
+                    st.metric("Prediction", "Toxic" if proba > 0.5 else "Safe")
+                    st.markdown('</div>', unsafe_allow_html=True)
+
                 st.markdown("### 🎯 Prediction Result")
 
+                # RESULT
                 if proba > 0.5:
                     st.error(f"⚠️ Toxic Probability: {proba:.2f}")
                 else:
@@ -147,17 +171,14 @@ if menu == "Predict":
 
                 st.markdown("---")
 
-                mol = Chem.MolFromSmiles(smiles)
-
+                # STRUCTURE + PROPERTIES
                 col1, col2 = st.columns(2)
 
-                # 🧬 STRUCTURE
                 with col1:
                     st.subheader("🧬 Molecule Structure")
                     img = Draw.MolToImage(mol, size=(300, 300))
                     st.image(img)
 
-                # 📊 PROPERTIES
                 with col2:
                     st.subheader("📊 Molecular Properties")
                     st.write({
@@ -169,7 +190,8 @@ if menu == "Predict":
 
                 st.markdown("---")
 
-                # 🧠 SHAP EXPLANATION
+                # 🔥 SHAP CARD (STEP 4)
+                st.markdown('<div class="card">', unsafe_allow_html=True)
                 st.subheader("🧠 Model Explanation")
 
                 try:
@@ -187,13 +209,21 @@ if menu == "Predict":
                     ax.set_title("Feature Contribution")
                     st.pyplot(fig_shap)
 
-                except Exception as e:
+                except:
                     st.warning("SHAP explanation not available")
 
-                # 📊 FEATURE IMPORTANCE
+                st.markdown('</div>', unsafe_allow_html=True)
+
+                # 🔥 FEATURE IMPORTANCE CARD
+                st.markdown('<div class="card">', unsafe_allow_html=True)
                 st.subheader("📊 Model Feature Importance")
 
                 fig, ax = plt.subplots()
                 ax.bar(feature_names, importances)
                 ax.set_title("Global Feature Importance")
                 st.pyplot(fig)
+
+                st.markdown('</div>', unsafe_allow_html=True)
+
+                # 🔥 CARD END
+                st.markdown('</div>', unsafe_allow_html=True)
