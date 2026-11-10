@@ -1,72 +1,233 @@
-/* GLOBAL */
+
+/* =================================
+   TOXISCAN-AI | GLOBAL THEME
+================================= */
+
+:root {
+    --bg-color: #0E1117;
+    --text-color: #E5E7EB;
+    --sidebar-color: #111827;
+    --card-bg: rgba(255,255,255,0.05);
+    --border-color: rgba(255,255,255,0.09);
+    --input-bg: #1F2937;
+    --muted-color: #9CA3AF;
+    --accent: #8B5CF6;
+}
+
 [data-testid="stAppViewContainer"] {
-    background: linear-gradient(135deg, #0E1117, #111827);
-    color: white;
+    background: var(--bg-color);
+    color: var(--text-color);
     font-family: 'Segoe UI', sans-serif;
 }
 
-/* SIDEBAR */
+[data-testid="stHeader"] {
+    background: transparent;
+}
+
+[data-testid="stMain"] {
+    background: transparent;
+}
+
+/* =================================
+   SIDEBAR
+================================= */
+
 [data-testid="stSidebar"] {
-    background: #0B0F19;
-    border-right: 1px solid rgba(255,255,255,0.05);
+    background: var(--sidebar-color);
+    border-right: 1px solid var(--border-color);
 }
 
-/* TEXT */
-h1, h2, h3, h4, h5, h6, p, label {
-    color: #E5E7EB !important;
+[data-testid="stSidebar"] * {
+    color: var(--text-color);
 }
 
-/* CARD */
+/* =================================
+   TYPOGRAPHY
+================================= */
+
+h1, h2, h3, h4, h5, h6 {
+    color: var(--text-color) !important;
+    font-weight: 700 !important;
+    letter-spacing: -0.4px;
+}
+
+p, label, li {
+    color: var(--text-color);
+}
+
+[data-testid="stCaptionContainer"] {
+    color: var(--muted-color);
+}
+
+/* =================================
+   MAIN CARDS
+================================= */
+
 .card {
-    background: rgba(255, 255, 255, 0.05);
-    border-radius: 16px;
-    padding: 20px;
-    backdrop-filter: blur(12px);
-    box-shadow: 0 4px 20px rgba(0,0,0,0.4);
-    margin-bottom: 20px;
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 18px;
+    padding: 22px;
+    backdrop-filter: blur(14px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+    margin-bottom: 22px;
 }
 
-/* METRIC CARD */
 .metric-card {
-    background: rgba(255,255,255,0.04);
-    padding: 15px;
-    border-radius: 14px;
-    box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 15px;
+    padding: 16px;
+    transition: 0.25s ease;
 }
 
-/* BUTTON */
-.stButton>button {
-    background: linear-gradient(90deg, #f16371, #5cf688);
-    color: white;
-    border-radius: 10px;
-    padding: 10px 18px;
+.metric-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--accent);
+}
+
+/* =================================
+   METRICS
+================================= */
+
+[data-testid="stMetric"] {
+    background: transparent;
+}
+
+[data-testid="stMetricLabel"] {
+    color: var(--muted-color) !important;
+}
+
+[data-testid="stMetricValue"] {
+    color: var(--text-color) !important;
+    font-weight: 700;
+}
+
+/* =================================
+   BUTTONS
+================================= */
+
+.stButton > button {
+    background: linear-gradient(110deg, #7C3AED, #2563EB);
+    color: white !important;
     border: none;
+    border-radius: 11px;
+    padding: 11px 22px;
     font-weight: 600;
-    transition: 0.3s;
+    transition: all 0.25s ease;
 }
 
-.stButton>button:hover {
-    transform: scale(1.05);
-    opacity: 0.9;
-}
-
-/* INPUT */
-.stTextInput>div>div>input {
-    background-color: #1F2937;
-    color: white;
-    border-radius: 10px;
+.stButton > button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 18px rgba(124,58,237,0.35);
     border: none;
 }
 
-/* PROGRESS BAR */
-.stProgress > div > div {
-    background: linear-gradient(90deg, #22C55E, #4ADE80);
-}
-/* SCROLLBAR */
-::-webkit-scrollbar {
-    width: 6px;
-}
-::-webkit-scrollbar-thumb {
-    background: #4B5563;
+/* =================================
+   INPUT FIELDS
+================================= */
+
+.stTextInput input {
+    background: var(--input-bg);
+    color: var(--text-color);
+    border: 1px solid var(--border-color);
     border-radius: 10px;
+}
+
+.stTextInput input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent);
+}
+
+/* =================================
+   SELECT BOX
+================================= */
+
+.stSelectbox [data-baseweb="select"] > div {
+    background: var(--input-bg);
+    color: var(--text-color);
+    border-color: var(--border-color);
+}
+
+/* =================================
+   PROGRESS BAR
+================================= */
+
+.stProgress > div > div {
+    background: var(--card-bg);
+    border-radius: 20px;
+}
+
+.stProgress > div > div > div {
+    background: linear-gradient(90deg, #8B5CF6, #06B6D4);
+    border-radius: 20px;
+}
+
+/* =================================
+   ALERTS
+================================= */
+
+[data-testid="stAlert"] {
+    border-radius: 12px;
+}
+
+/* =================================
+   DATAFRAMES / TABLES
+================================= */
+
+[data-testid="stDataFrame"] {
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+/* =================================
+   PLOTS
+================================= */
+
+[data-testid="stImage"] img {
+    border-radius: 12px;
+}
+
+/* =================================
+   DIVIDERS
+================================= */
+
+hr {
+    border-color: var(--border-color);
+}
+
+/* =================================
+   SCROLLBAR
+================================= */
+
+::-webkit-scrollbar {
+    width: 7px;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #64748B;
+    border-radius: 10px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+/* =================================
+   RESPONSIVE
+================================= */
+
+@media (max-width: 768px) {
+    .card {
+        padding: 14px;
+    }
+
+    .metric-card {
+        padding: 10px;
+    }
+
+    h1 {
+        font-size: 1.7rem !important;
+    }
 }

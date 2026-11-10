@@ -3,6 +3,8 @@ from rdkit import Chem
 from rdkit.Chem import Descriptors
 
 model = joblib.load("model.pkl")
+with open("threshold.txt", "r") as file:
+    threshold = float(file.read())
 
 def featurize(smiles):
     mol = Chem.MolFromSmiles(smiles)

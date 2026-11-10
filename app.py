@@ -1,13 +1,15 @@
 import streamlit as st
 st.set_page_config(page_title="ToxiScan-AI", layout="centered")
 
-import numpy as np
 import shap
+from rdkit import Chem
 from rdkit.Chem import Draw
 import matplotlib.pyplot as plt
 import joblib
-from rdkit import Chem
-from rdkit.Chem import Descriptors
+import pandas as pd
+import numpy as np
+
+from feature_engineering import smiles_to_features, FEATURE_NAMES
 
 # CSS loader
 def load_css():
@@ -21,16 +23,26 @@ theme = st.sidebar.selectbox("🎨 Theme", ["Dark", "Light"])
 # ✅ STEP 1: Theme colors define FIRST
 if theme == "Dark":
     bg_color = "#0E1117"
-    text_color = "white"
-    sidebar_color = "#111"
+    text_color = "#E5E7EB"
+    sidebar_color = "#111827"
     card_bg = "rgba(255,255,255,0.05)"
-else:
-    bg_color = "white"
-    text_color = "black"
-    sidebar_color = "#f0f0f0"
-    card_bg = "rgba(0,0,0,0.05)"
+    input_bg = "#1F2937"
+    muted_color = "#9CA3AF"
+    accent = "#8B5CF6"
 
-# ✅ STEP 2: CSS variables inject AFTER
+else:
+    bg_color = "#F8FAFC"
+    text_color = "#1E293B"
+    sidebar_color = "#FFFFFF"
+    card_bg = "rgba(255,255,255,0.85)"
+    input_bg = "#FFFFFF"
+    muted_color = "#64748B"
+    accent = "#6D28D9"
+
+# STEP 2: Load external CSS
+load_css()
+
+# STEP 3: Inject theme variables AFTER external CSS
 st.markdown(f"""
 <style>
 :root {{
@@ -38,12 +50,12 @@ st.markdown(f"""
     --text-color: {text_color};
     --sidebar-color: {sidebar_color};
     --card-bg: {card_bg};
+    --input-bg: {input_bg};
+    --muted-color: {muted_color};
+    --accent: {accent};
 }}
 </style>
 """, unsafe_allow_html=True)
-
-# ✅ STEP 3: Load external CSS
-load_css()
 
 # Menu
 menu = st.sidebar.radio("Navigation", ["Predict", "Guide", "About"])
@@ -76,10 +88,6 @@ SMILES is a way to represent molecules using text.
 👉 Try small molecules first!
 """)
 
-
-# Page config (AFTER import)
-st.set_page_config(page_title="ToxiScan-AI", layout="centered")
-
 # Load model
 @st.cache_resource
 def load_model():
@@ -87,23 +95,22 @@ def load_model():
 
 model = load_model()
 
+with open("threshold.txt", "r") as file:
+    threshold = float(file.read())
+
 explainer = shap.Explainer(model)
 
 # Feature importance graph
-feature_names = ["MolWt", "LogP", "HDonors", "HAcceptors"]
-importances = model.feature_importances_
+feature_names = FEATURE_NAMES
 
-# Feature function
 def featurize(smiles):
-    mol = Chem.MolFromSmiles(smiles)
-    if mol is None:
+    result = smiles_to_features(smiles)
+
+    if result is None:
         return None
-    return np.array([[
-    Descriptors.MolWt(mol),
-    Descriptors.MolLogP(mol),
-    Descriptors.NumHDonors(mol),
-    Descriptors.NumHAcceptors(mol)
-]])
+
+    return pd.DataFrame([result], columns=FEATURE_NAMES)
+importances = model.feature_importances_
 
 # UI
 if menu == "Predict":
@@ -135,7 +142,10 @@ if menu == "Predict":
                 st.error("❌ Invalid SMILES format")
 
             else:
-                proba = model.predict_proba(features)[0][1]
+                class_index = list(model.classes_).index(1)
+                proba = model.predict_proba(features)[0][class_index]
+
+                prediction = 1 if proba >= threshold else 0
                 mol = Chem.MolFromSmiles(smiles)
 
                 # 🔥 CARD START
@@ -146,26 +156,28 @@ if menu == "Predict":
 
                 with col1:
                     st.markdown('<div class="metric-card">', unsafe_allow_html=True)
-                    st.metric("Toxicity Risk", f"{proba:.2f}")
+                    st.metric("SR-HSE Activity Probability", f"{proba * 100:.2f}%")
                     st.markdown('</div>', unsafe_allow_html=True)
 
                 with col2:
                     st.markdown('<div class="metric-card">', unsafe_allow_html=True)
-                    st.metric("Confidence", f"{(proba if proba>0.5 else 1-proba):.2f}")
+                    st.metric("Classification Threshold", f"{threshold:.4f}")
                     st.markdown('</div>', unsafe_allow_html=True)
 
                 with col3:
                     st.markdown('<div class="metric-card">', unsafe_allow_html=True)
-                    st.metric("Prediction", "Toxic" if proba > 0.5 else "Safe")
+                    st.metric("Prediction", "Active" if prediction == 1 else "Inactive")
                     st.markdown('</div>', unsafe_allow_html=True)
 
                 st.markdown("### 🎯 Prediction Result")
 
                 # RESULT
-                if proba > 0.5:
-                    st.error(f"⚠️ Toxic Probability: {proba:.2f}")
+                if prediction == 1:
+                    st.error("Predicted Active for SR-HSE")
                 else:
-                    st.success(f"✅ Non-Toxic Probability: {1 - proba:.2f}")
+                    st.success("Predicted Inactive for SR-HSE")
+
+                st.caption("SR-HSE Activity Probability")
 
                 st.progress(int(proba * 100))
 
@@ -181,12 +193,7 @@ if menu == "Predict":
 
                 with col2:
                     st.subheader("📊 Molecular Properties")
-                    st.write({
-                        "Molecular Weight": round(Descriptors.MolWt(mol), 2),
-                        "LogP": round(Descriptors.MolLogP(mol), 2),
-                        "H-Bond Donors": Descriptors.NumHDonors(mol),
-                        "H-Bond Acceptors": Descriptors.NumHAcceptors(mol)
-                    })
+                    st.write(features.iloc[0].round(2).to_dict())
 
                 st.markdown("---")
 
@@ -196,21 +203,36 @@ if menu == "Predict":
 
                 try:
                     shap_values = explainer(features)
-                    values = shap_values.values
+                    values = np.asarray(shap_values.values)
 
-                    if len(values.shape) == 3:
-                        values = values[0]
+                    if values.ndim == 3:
+                        values = values[0, :, class_index]
 
-                    if values.shape[1] == 2:
-                        values = values[:, 1]
+                    elif values.ndim == 2:
+                        if values.shape[0] == 1:
+                            values = values[0]
+                        elif values.shape[0] == len(feature_names):
+                            values = values[:, class_index]
 
-                    fig_shap, ax = plt.subplots()
-                    ax.barh(feature_names, values)
-                    ax.set_title("Feature Contribution")
+                    if len(values) != len(feature_names):
+                        raise ValueError("Unexpected SHAP output dimensions")
+
+                    fig_shap, ax = plt.subplots(figsize=(8, 4))
+
+                    colors = ["#2ecc71" if x > 0 else "#e74c3c" for x in values]
+
+                    ax.barh(feature_names, values, color=colors)
+                    ax.axvline(0, color="black", linewidth=0.8)
+                    ax.set_title("Feature Contribution Towards SR-HSE Activity")
+                    ax.set_xlabel("SHAP Value")
+                    ax.invert_yaxis()
+
+                    plt.tight_layout()
                     st.pyplot(fig_shap)
+                    plt.close(fig_shap)
 
-                except:
-                    st.warning("SHAP explanation not available")
+                except Exception as e:
+                    st.warning(f"SHAP explanation not available: {e}")
 
                 st.markdown('</div>', unsafe_allow_html=True)
 
@@ -218,10 +240,19 @@ if menu == "Predict":
                 st.markdown('<div class="card">', unsafe_allow_html=True)
                 st.subheader("📊 Model Feature Importance")
 
-                fig, ax = plt.subplots()
+                fig, ax = plt.subplots(figsize=(9, 4))
+
                 ax.bar(feature_names, importances)
+
                 ax.set_title("Global Feature Importance")
+                ax.set_ylabel("Importance Score")
+                ax.set_xlabel("Molecular Features")
+
+                plt.xticks(rotation=20, ha="right")
+                plt.tight_layout()
+
                 st.pyplot(fig)
+                plt.close(fig)
 
                 st.markdown('</div>', unsafe_allow_html=True)
 
