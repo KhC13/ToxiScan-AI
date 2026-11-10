@@ -8,6 +8,7 @@ import matplotlib.pyplot as plt
 import joblib
 import pandas as pd
 import numpy as np
+from itables.streamlit import interactive_table
 
 from feature_engineering import smiles_to_features, FEATURE_NAMES
 
@@ -17,8 +18,8 @@ def load_css():
         st.markdown(f"<style>{f.read()}</style>", unsafe_allow_html=True)
 
 # Sidebar
-st.sidebar.title("🧪 ToxiScan-AI")
-theme = st.sidebar.selectbox("🎨 Theme", ["Dark", "Light"])
+st.sidebar.title("ToxiScan-AI")
+theme = st.sidebar.selectbox("Theme", ["Dark", "Light"])
 
 # ✅ STEP 1: Theme colors define FIRST
 if theme == "Dark":
@@ -75,7 +76,7 @@ SMILES is a way to represent molecules using text.
 - = means double bond
 - () for branches
 
-### 🧪 Examples:
+###  Examples:
 - Ethanol → `CCO`
 - Aspirin → `CC(=O)OC1=CC=CC=C1C(=O)O`
 - Benzene → `C1=CC=CC=C1`
@@ -85,7 +86,7 @@ SMILES is a way to represent molecules using text.
 - Case-sensitive
 - Use correct bonds (=, #)
 
-👉 Try small molecules first!
+>>> Try small molecules first!
 """)
 
 # Load model
@@ -114,7 +115,7 @@ importances = model.feature_importances_
 
 # UI
 if menu == "Predict":
-    st.title("🧪 ToxiScan-AI Dashboard")
+    st.title(" ToxiScan-AI Dashboard")
     st.markdown("AI-powered drug toxicity prediction with explainable insights")
 
     st.markdown("---")
@@ -124,7 +125,7 @@ if menu == "Predict":
 
     col_btn1, col_btn2 = st.columns([1, 3])
     with col_btn1:
-        predict_btn = st.button("🚀 Predict")
+        predict_btn = st.button("Predict")
 
     with col_btn2:
         st.markdown("Try: `CCO`, `C1=CC=CC=C1`")
@@ -169,7 +170,7 @@ if menu == "Predict":
                     st.metric("Prediction", "Active" if prediction == 1 else "Inactive")
                     st.markdown('</div>', unsafe_allow_html=True)
 
-                st.markdown("### 🎯 Prediction Result")
+                st.markdown("###  Prediction Result")
 
                 # RESULT
                 if prediction == 1:
@@ -187,19 +188,19 @@ if menu == "Predict":
                 col1, col2 = st.columns(2)
 
                 with col1:
-                    st.subheader("🧬 Molecule Structure")
+                    st.subheader(" Molecule Structure")
                     img = Draw.MolToImage(mol, size=(300, 300))
                     st.image(img)
 
                 with col2:
-                    st.subheader("📊 Molecular Properties")
+                    st.subheader(" Molecular Properties")
                     st.write(features.iloc[0].round(2).to_dict())
 
                 st.markdown("---")
 
                 # 🔥 SHAP CARD (STEP 4)
                 st.markdown('<div class="card">', unsafe_allow_html=True)
-                st.subheader("🧠 Model Explanation")
+                st.subheader(" Model Explanation")
 
                 try:
                     shap_values = explainer(features)
@@ -238,7 +239,7 @@ if menu == "Predict":
 
                 # 🔥 FEATURE IMPORTANCE CARD
                 st.markdown('<div class="card">', unsafe_allow_html=True)
-                st.subheader("📊 Model Feature Importance")
+                st.subheader(" Model Feature Importance")
 
                 fig, ax = plt.subplots(figsize=(9, 4))
 

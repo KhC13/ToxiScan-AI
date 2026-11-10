@@ -108,7 +108,7 @@ p, label, li {
 ================================= */
 
 .stButton > button {
-    background: linear-gradient(110deg, #7C3AED, #2563EB);
+    background: linear-gradient(110deg, #edb73a, #f13c0f);
     color: white !important;
     border: none;
     border-radius: 11px;
@@ -230,4 +230,143 @@ hr {
     h1 {
         font-size: 1.7rem !important;
     }
+}
+
+/* ================================
+   MOTION-STYLE ANIMATIONS
+================================ */
+
+/* Smooth page entrance */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(22px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Animated gradient background */
+@keyframes gradientMove {
+    0% {
+        background-position: 0% 50%;
+    }
+    50% {
+        background-position: 100% 50%;
+    }
+    100% {
+        background-position: 0% 50%;
+    }
+}
+
+/* Apply entrance animation */
+.main .block-container {
+    animation: fadeIn 0.7s ease-out;
+}
+
+/* Headings */
+h1, h2, h3 {
+    animation: slideUp 0.6s ease-out both;
+}
+
+/* Cards and containers */
+div[data-testid="stVerticalBlockBorderWrapper"] {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+div[data-testid="stVerticalBlockBorderWrapper"]:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 35px rgba(139, 92, 246, 0.16);
+}
+
+/* Buttons */
+.stButton > button {
+    transition: all 0.25s ease;
+}
+
+.stButton > button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 22px rgba(139, 92, 246, 0.3);
+}
+
+/* Input fields */
+.stTextInput input {
+    transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.stTextInput input:focus {
+    box-shadow: 0 0 0 2px rgba(139, 92, 246, 0.2);
+}
+
+/* Charts */
+div[data-testid="stPlotlyChart"],
+div[data-testid="stImage"] {
+    animation: slideUp 0.8s ease-out both;
+}
+
+/* =====================================
+   TOXISCAN AI - AURORA BACKGROUND
+===================================== */
+
+.stApp {
+    background-color: #030610;
+
+    background-image:
+        radial-gradient(
+            ellipse at 12% 45%,
+            rgba(220, 209, 0, 0.85) 0%,
+            rgba(170, 156, 0, 0.45) 22%,
+            transparent 48%
+        ),
+        radial-gradient(
+            ellipse at 88% 38%,
+            rgba(255, 0, 0, 0.85) 0%,
+            rgba(75, 0, 180, 0.45) 25%,
+            transparent 50%
+        ),
+        radial-gradient(
+            ellipse at 50% 100%,
+            rgba(135, 20, 103, 0.5),
+            transparent 40%
+        );
+
+    background-size: 180% 180%;
+    background-position: 0% 50%;
+
+    animation: auroraMove 10s ease-in-out infinite alternate;
+}
+
+/* Smooth aurora movement */
+@keyframes auroraMove {
+    0% {
+        background-position: 0% 50%;
+    }
+
+    50% {
+        background-position: 50% 100%;
+    }
+
+    100% {
+        background-position: 100% 50%;
+    }
+}
+
+/* Transparent content area */
+.main {
+    background: transparent !important;
+}
+
+[data-testid="stAppViewContainer"] {
+    background: transparent !important;
 }
